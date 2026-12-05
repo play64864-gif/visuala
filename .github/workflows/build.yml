@@ -1,0 +1,31 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          unzip -q "$(ls *.zip | head -1)" -d proj
+          ls proj
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Build
+        run: gradle -p proj mod --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaVisuals
+          path: proj/build/libs/NovaVisuals-*.jar
